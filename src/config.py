@@ -17,9 +17,10 @@ JUMP_FORCE = -12
 
 MAX_HEALTH = 100
 MAX_HUNGER = 100
-HUNGER_DECAY_RATE = 0.005
-HEALTH_REGEN_RATE = 0.01
-HEALTH_REGEN_THRESHOLD = 80
+HUNGER_DECAY_RATE = 0.0003
+HEALTH_REGEN_RATE = 0.02
+HEALTH_REGEN_THRESHOLD = 50
+STARVATION_DAMAGE_RATE = 0.005
 
 DAY_LENGTH = 36000
 NIGHT_START = 18000
@@ -34,13 +35,15 @@ HOTBAR_SIZE = 9
 ITEM_SIZE = 16
 UI_SIZE = 64
 
+INTERACTION_RANGE = 5.0
+
 ITEM_TYPES = {
-    'wood': {'name': '木材', 'stackable': True, 'max_stack': 99, 'tool': False},
-    'stone': {'name': '石头', 'stackable': True, 'max_stack': 99, 'tool': False},
-    'axe': {'name': '斧头', 'stackable': False, 'max_stack': 1, 'tool': True, 'tool_type': 'axe', 'power': 2},
-    'pickaxe': {'name': '镐子', 'stackable': False, 'max_stack': 1, 'tool': True, 'tool_type': 'pickaxe', 'power': 2},
-    'sword': {'name': '剑', 'stackable': False, 'max_stack': 1, 'tool': True, 'tool_type': 'sword', 'power': 10},
-    'apple': {'name': '苹果', 'stackable': True, 'max_stack': 20, 'tool': False, 'food': True, 'hunger_restore': 20},
+    'wood': {'name': 'Wood', 'stackable': True, 'max_stack': 99, 'tool': False},
+    'stone': {'name': 'Stone', 'stackable': True, 'max_stack': 99, 'tool': False},
+    'axe': {'name': 'Axe', 'stackable': False, 'max_stack': 1, 'tool': True, 'tool_type': 'axe', 'power': 2},
+    'pickaxe': {'name': 'Pickaxe', 'stackable': False, 'max_stack': 1, 'tool': True, 'tool_type': 'pickaxe', 'power': 2},
+    'sword': {'name': 'Sword', 'stackable': False, 'max_stack': 1, 'tool': True, 'tool_type': 'sword', 'power': 10},
+    'apple': {'name': 'Apple', 'stackable': True, 'max_stack': 20, 'tool': False, 'food': True, 'hunger_restore': 20},
 }
 
 RECIPES = [

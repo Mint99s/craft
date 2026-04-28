@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 from src.config import (
     SCREEN_WIDTH, SCREEN_HEIGHT, HOTBAR_SIZE, INVENTORY_SIZE,
     MAX_HEALTH, MAX_HUNGER, COLORS, FONTS, ITEM_SIZE, UI_SIZE,
-    RECIPES
+    RECIPES, TILE_SIZE
 )
 
 class GameUI:
@@ -74,7 +74,7 @@ class GameUI:
         pygame.draw.rect(screen, health_color, (start_x, start_y, int(bar_width * health_percent), bar_height))
         pygame.draw.rect(screen, COLORS['white'], (start_x, start_y, bar_width, bar_height), 2)
         
-        health_text = FONTS['small'].render(f"生命: {int(player.health)}/{MAX_HEALTH}", True, COLORS['white'])
+        health_text = FONTS['small'].render(f"Health: {int(player.health)}/{MAX_HEALTH}", True, COLORS['white'])
         screen.blit(health_text, (start_x + bar_width + 10, start_y + 2))
         
         start_y += 30
@@ -84,18 +84,18 @@ class GameUI:
         pygame.draw.rect(screen, hunger_color, (start_x, start_y, int(bar_width * hunger_percent), bar_height))
         pygame.draw.rect(screen, COLORS['white'], (start_x, start_y, bar_width, bar_height), 2)
         
-        hunger_text = FONTS['small'].render(f"饥饿: {int(player.hunger)}/{MAX_HUNGER}", True, COLORS['white'])
+        hunger_text = FONTS['small'].render(f"Hunger: {int(player.hunger)}/{MAX_HUNGER}", True, COLORS['white'])
         screen.blit(hunger_text, (start_x + bar_width + 10, start_y + 2))
     
     def draw_time_info(self, screen, game_time):
         time_text = FONTS['small'].render(
-            f"第 {game_time.get_day_count()} 天 - {game_time.get_time_string()}",
+            f"Day {game_time.get_day_count()} - {game_time.get_time_string()}",
             True, COLORS['white']
         )
         screen.blit(time_text, (SCREEN_WIDTH - time_text.get_width() - 10, 10))
         
         if game_time.is_night():
-            night_text = FONTS['small'].render("夜间 - 小心怪物!", True, (255, 100, 100))
+            night_text = FONTS['small'].render("Night - Watch out for monsters!", True, (255, 100, 100))
             screen.blit(night_text, (SCREEN_WIDTH - night_text.get_width() - 10, 35))
     
     def draw_inventory_screen(self, screen, inventory, crafting_system):
@@ -111,7 +111,7 @@ class GameUI:
         pygame.draw.rect(screen, (80, 80, 80), (inv_start_x, inv_start_y, inv_width, inv_height))
         pygame.draw.rect(screen, COLORS['white'], (inv_start_x, inv_start_y, inv_width, inv_height), 2)
         
-        title_text = FONTS['medium'].render("背包 (按 E 关闭)", True, COLORS['white'])
+        title_text = FONTS['medium'].render("Inventory (Press E to close)", True, COLORS['white'])
         screen.blit(title_text, (inv_start_x + 10, inv_start_y + 10))
         
         rows = 4
@@ -140,15 +140,15 @@ class GameUI:
         overlay.fill((0, 0, 0, 180))
         screen.blit(overlay, (0, 0))
         
-        craft_width = 400
-        craft_height = 300
+        craft_width = 500
+        craft_height = 350
         craft_start_x = (SCREEN_WIDTH - craft_width) // 2
         craft_start_y = (SCREEN_HEIGHT - craft_height) // 2
         
         pygame.draw.rect(screen, (80, 80, 80), (craft_start_x, craft_start_y, craft_width, craft_height))
         pygame.draw.rect(screen, COLORS['white'], (craft_start_x, craft_start_y, craft_width, craft_height), 2)
         
-        title_text = FONTS['medium'].render("合成 (按 C 关闭)", True, COLORS['white'])
+        title_text = FONTS['medium'].render("Crafting (Press C to close)", True, COLORS['white'])
         screen.blit(title_text, (craft_start_x + 10, craft_start_y + 10))
         
         recipes = crafting_system.get_all_recipes()
@@ -163,20 +163,20 @@ class GameUI:
             ingredients = ', '.join([f"{k} x{v}" for k, v in recipe['ingredients'].items()])
             
             recipe_text = FONTS['small'].render(
-                f"合成 {result_name}: {ingredients}", True, color
+                f"Craft {result_name}: {ingredients}", True, color
             )
             screen.blit(recipe_text, (craft_start_x + 20, craft_start_y + y_offset))
             
             if is_available:
                 hint_text = FONTS['small'].render(
-                    f"[可合成] 按数字键 {recipes.index(recipe) + 1} 合成", 
+                    f"[Available] Press {recipes.index(recipe) + 1} to craft", 
                     True, COLORS['yellow']
                 )
-                screen.blit(hint_text, (craft_start_x + 200, craft_start_y + y_offset))
+                screen.blit(hint_text, (craft_start_x + 280, craft_start_y + y_offset))
             
             y_offset += 40
         
-        hint_text = FONTS['small'].render("按 1-3 合成对应物品", True, COLORS['white'])
+        hint_text = FONTS['small'].render("Press 1-3 to craft available items", True, COLORS['white'])
         screen.blit(hint_text, (craft_start_x + 20, craft_start_y + craft_height - 30))
     
     def draw_crosshair(self, screen, mouse_pos):

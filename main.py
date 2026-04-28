@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from src.config import (
     SCREEN_WIDTH, SCREEN_HEIGHT, FPS, TILE_SIZE,
     WORLD_WIDTH, WORLD_HEIGHT, HOTBAR_SIZE,
-    MAX_HEALTH, COLORS
+    MAX_HEALTH, MAX_HUNGER, INTERACTION_RANGE
 )
 from src.entities.player import Player
 from src.world.world import World
@@ -23,7 +23,7 @@ class Game:
         pygame.init()
         
         self.screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
-        pygame.display.set_caption("2D生存建造游戏 - 泰拉瑞亚风格")
+        pygame.display.set_caption("2D Survival Craft Game")
         
         self.clock = pygame.time.Clock()
         self.running = True
@@ -73,6 +73,17 @@ class Game:
         self.camera_x += (target_camera_x - self.camera_x) * 0.1
         self.camera_y += (target_camera_y - self.camera_y) * 0.1
     
+    def is_in_interaction_range(self, world_x, world_y):
+        player_center_x = self.player.x + self.player.width // 2
+        player_center_y = self.player.y + self.player.height // 2
+        
+        dx = world_x - player_center_x
+        dy = world_y - player_center_y
+        distance = (dx * dx + dy * dy) ** 0.5
+        
+        max_distance = INTERACTION_RANGE * TILE_SIZE
+        return distance <= max_distance
+    
     def handle_events(self):
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -94,11 +105,11 @@ class Game:
                 
                 elif event.key == pygame.K_F5:
                     if self.save_manager.save_game('quicksave', self.player, self.world, self.game_time, self.inventory):
-                        print("游戏已快速保存")
+                        print("Game quicksaved")
                 
                 elif event.key == pygame.K_F9:
                     if self.save_manager.load_game('quicksave', self.player, self.world, self.game_time, self.inventory):
-                        print("游戏已快速读取")
+                        print("Game quickloaded")
                 
                 elif pygame.K_1 <= event.key <= pygame.K_9:
                     hotbar_idx = event.key - pygame.K_1
@@ -124,9 +135,11 @@ class Game:
                     mouse_world_y = event.pos[1] + self.camera_y
                     
                     if event.button == 1:
-                        self.try_mine_or_attack(mouse_world_x, mouse_world_y)
+                        if self.is_in_interaction_range(mouse_world_x, mouse_world_y):
+                            self.try_mine_or_attack(mouse_world_x, mouse_world_y)
                     elif event.button == 3:
-                        self.try_place_block(mouse_world_x, mouse_world_y)
+                        if self.is_in_interaction_range(mouse_world_x, mouse_world_y):
+                            self.try_place_block(mouse_world_x, mouse_world_y)
             
             elif event.type == pygame.MOUSEWHEEL:
                 if not (self.game_ui.show_inventory or self.game_ui.show_crafting):
@@ -212,10 +225,10 @@ class Game:
         self.update_camera()
         
         if self.player.health <= 0:
-            print("你死了! 重新生成...")
+            print("You died! Respawning...")
             self.player = self.find_spawn_point()
             self.player.health = MAX_HEALTH
-            self.player.hunger = 100
+            self.player.hunger = MAX_HUNGER
     
     def draw(self):
         sky_color = self.game_time.get_sky_color()

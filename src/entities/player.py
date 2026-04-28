@@ -7,6 +7,7 @@ from src.config import (
     TILE_SIZE, GRAVITY, PLAYER_SPEED, JUMP_FORCE,
     MAX_HEALTH, MAX_HUNGER, HUNGER_DECAY_RATE,
     HEALTH_REGEN_RATE, HEALTH_REGEN_THRESHOLD,
+    STARVATION_DAMAGE_RATE,
     TILE_TYPES
 )
 
@@ -64,7 +65,7 @@ class Player:
             self.health += HEALTH_REGEN_RATE * delta_time
             self.health = min(self.health, MAX_HEALTH)
         elif self.hunger <= 0:
-            self.health -= 0.1 * delta_time
+            self.health -= STARVATION_DAMAGE_RATE * delta_time
             self.health = max(0, self.health)
         
         self.velocity_y += GRAVITY
