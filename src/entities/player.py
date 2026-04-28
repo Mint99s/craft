@@ -5,8 +5,9 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 from src.config import (
     TILE_SIZE, GRAVITY, PLAYER_SPEED, JUMP_FORCE,
-    MAX_HEALTH, MAX_HUNGER, HUNGER_DECAY_RATE,
-    HEALTH_REGEN_RATE, HEALTH_REGEN_THRESHOLD,
+    MAX_HEALTH, MAX_HUNGER,
+    HUNGER_BASE_DECAY, HEALTH_REGEN_THRESHOLD,
+    HEALTH_REGEN_RATE, HUNGER_COST_FOR_REGEN,
     STARVATION_DAMAGE_RATE,
     TILE_TYPES
 )
@@ -58,15 +59,29 @@ class Player:
             self.on_ground = False
     
     def update(self, world, delta_time):
-        self.hunger -= HUNGER_DECAY_RATE * delta_time
-        self.hunger = max(0, self.hunger)
+        self.hunger -= HUNGER_BASE_DECAY * delta_time
+        self.hunger = max(0.0, self.hunger)
         
-        if self.hunger > HEALTH_REGEN_THRESHOLD:
-            self.health += HEALTH_REGEN_RATE * delta_time
-            self.health = min(self.health, MAX_HEALTH)
-        elif self.hunger <= 0:
+        if self.hunger > 0:
+            if self.hunger > HEALTH_REGEN_THRESHOLD and self.health < MAX_HEALTH:
+                health_regen_amount = HEALTH_REGEN_RATE * delta_time
+                hunger_cost_amount = health_regen_amount * HUNGER_COST_FOR_REGEN
+                
+                if self.hunger >= hunger_cost_amount:
+                    actual_health_regen = health_regen_amount
+                    actual_hunger_cost = hunger_cost_amount
+                else:
+                    actual_health_regen = self.hunger / HUNGER_COST_FOR_REGEN
+                    actual_hunger_cost = self.hunger
+                
+                self.health += actual_health_regen
+                self.hunger -= actual_hunger_cost
+                
+                self.health = min(self.health, MAX_HEALTH)
+                self.hunger = max(0.0, self.hunger)
+        else:
             self.health -= STARVATION_DAMAGE_RATE * delta_time
-            self.health = max(0, self.health)
+            self.health = max(0.0, self.health)
         
         self.velocity_y += GRAVITY
         
